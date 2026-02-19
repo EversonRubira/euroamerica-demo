@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EuroAmérica Pneus — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:14px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: #09090b;
+  color: #e4e4e7;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: #0f1720;
+  border-right: 1px solid #1f2937;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top:0; left:0; bottom:0;
+  z-index: 100;
+  transition: transform 0.25s;
+}
+.sidebar-logo {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: rgba(34,197,94,0.15);
+  border: 1px solid rgba(34,197,94,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.logo-text .brand { font-weight: 600; font-size: 0.95rem; color: #f4f4f5; }
+.logo-text .sub { font-size: 0.7rem; color: #6b7280; margin-top: 1px; }
+
+.nav-section {
+  padding: 16px 16px 6px;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #6b7280;
+}
+.nav { padding: 0 8px; display: flex; flex-direction: column; gap: 2px; flex:1; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #9ca3af;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: #f4f4f5; }
+.nav-item.active {
+  background: rgba(34,197,94,0.1);
+  color: #22c55e;
+  border-color: rgba(34,197,94,0.25);
+}
+.nav-item .icon { font-size: 1rem; width: 18px; text-align:center; }
+.nav-badge {
+  margin-left: auto;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  color: #e4e4e7;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #1f2937;
+}
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #18181b;
+}
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 0.8rem; color: #e4e4e7;
+  flex-shrink: 0;
+}
+.user-name { font-size: 0.83rem; font-weight: 500; color: #f4f4f5; }
+.user-role { font-size: 0.7rem; color: #6b7280; }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #111827;
+}
+.topbar {
+  height: 56px;
+  background: #0f1720;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky; top:0; z-index:50;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.menu-btn { display: none; cursor: pointer; font-size: 1.2rem; color: #9ca3af; }
+.topbar-title { font-size: 1rem; font-weight: 600; color: #f4f4f5; }
+.topbar-sub { font-size: 0.75rem; color: #6b7280; }
+.topbar-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; cursor: pointer;
+}
+
+.content { padding: 20px 24px; flex:1; }
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kpi-label { font-size: 0.75rem; color: #9ca3af; margin-bottom: 6px; }
+.kpi-value { font-size: 1.6rem; font-weight: 600; color: #f4f4f5; line-height: 1; }
+.kpi-delta { font-size: 0.72rem; color: #9ca3af; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+.kpi-delta .up { color: #22c55e; }
+.kpi-icon-box {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: rgba(34,197,94,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* ── CARD ── */
+.card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.card-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid #27272a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title { font-size: 0.88rem; font-weight: 600; color: #f4f4f5; }
+
+/* ── LINHA GRID ── */
+.linha-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  padding: 16px 18px 8px;
+}
+.linha-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 12px;
+}
+.linha-box .lbl { font-size: 0.7rem; color: #9ca3af; margin-bottom: 6px; }
+.linha-box .val { font-size: 1.3rem; font-weight: 600; color: #f4f4f5; }
+.linha-box .sub { font-size: 0.65rem; color: #6b7280; margin-top: 2px; }
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 18px 16px;
+}
+.status-box {
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.status-box.ok { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); }
+.status-box.atencao { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); }
+.status-box.critico { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); }
+.status-box .slbl { font-size: 0.78rem; color: #d4d4d8; margin-bottom: 4px; }
+.status-box .sval { font-weight: 600; font-size: 0.85rem; }
+.status-box.ok .sval { color: #4ade80; }
+.status-box.atencao .sval { color: #fbbf24; }
+.status-box.critico .sval { color: #f87171; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #6b7280;
+  border-bottom: 1px solid #27272a;
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid #1f2937; transition: background 0.1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+tbody td { padding: 11px 16px; font-size: 0.83rem; vertical-align: middle; }
+.td-primary { color: #e4e4e7; font-weight: 500; }
+.td-muted { color: #9ca3af; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.badge::before { content:''; width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.badge-ok { background:rgba(34,197,94,0.12); color:#4ade80; border-color:rgba(34,197,94,0.3); }
+.badge-ok::before { background:#4ade80; }
+.badge-warn { background:rgba(245,158,11,0.12); color:#fbbf24; border-color:rgba(245,158,11,0.3); }
+.badge-warn::before { background:#fbbf24; }
+.badge-crit { background:rgba(239,68,68,0.12); color:#f87171; border-color:rgba(239,68,68,0.3); }
+.badge-crit::before { background:#f87171; }
+.badge-sep { background:rgba(59,130,246,0.12); color:#60a5fa; border-color:rgba(59,130,246,0.3); }
+.badge-sep::before { background:#60a5fa; }
+.badge-wait { background:rgba(245,158,11,0.12); color:#fbbf24; border-color:rgba(245,158,11,0.3); }
+.badge-wait::before { background:#fbbf24; }
+
+/* ── CHART ── */
+.chart-wrap { padding: 16px 18px; height: 260px; }
+
+/* ── ESTOQUE VIEW ── */
+.estoque-cards { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.estoque-item {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.estoque-item .prod-name { font-size: 0.88rem; font-weight: 500; color: #f4f4f5; margin-bottom: 4px; }
+.estoque-item .prod-detail { font-size: 0.75rem; color: #9ca3af; }
+.estoque-item .prod-detail span { color: #e4e4e7; }
+
+/* ── PEDIDOS VIEW ── */
+.pedido-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.pedido-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.pedido-cliente { font-size: 0.88rem; font-weight: 500; color: #f4f4f5; }
+.pedido-data { font-size: 0.73rem; color: #6b7280; margin-top: 2px; }
+.pedido-prods { font-size: 0.78rem; color: #a1a1aa; margin-bottom: 4px; }
+.pedido-qtd { font-size: 0.75rem; color: #9ca3af; }
+.pedido-qtd span { color: #e4e4e7; }
+
+/* ── ALERTAS VIEW ── */
+.resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.resumo-box {
+  background: rgba(255,255,255,0.04);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.resumo-box .rv { font-size: 1.6rem; font-weight: 600; margin-bottom: 4px; }
+.resumo-box .rl { font-size: 0.72rem; color: #6b7280; }
+.alert-list { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.alert-item {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.alert-item .al-name { font-size: 0.88rem; font-weight: 500; color: #f4f4f5; margin-bottom: 4px; }
+.alert-item .al-detail { font-size: 0.75rem; color: #9ca3af; }
+.alert-item .al-detail strong { color: #f87171; }
+.btn-rep {
+  background: #22c55e;
+  color: #000;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.btn-rep:hover { background: #16a34a; color: #fff; }
+.section-label {
+  padding: 0 14px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #6b7280;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 860px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .main { margin-left: 0; padding-bottom: 66px; }
+  .menu-btn { display: block; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .linha-grid { grid-template-columns: repeat(2,1fr); }
+  .bottom-nav { display: flex !important; }
+  .content { padding: 14px 12px; }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: repeat(2,1fr); gap:10px; }
+  .kpi-value { font-size: 1.3rem; }
+}
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:90; }
+.overlay.show { display:block; }
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom:0; left:0; right:0;
+  background: #0f1720;
+  border-top: 1px solid #1f2937;
+  height: 62px;
+  z-index: 200;
+}
+.bn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 0.6rem;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.bn-item .bni { font-size: 1.1rem; }
+.bn-item.active { color: #22c55e; }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <div class="brand">EuroAmérica</div>
+      <div class="sub">Pneus · Importação B2B</div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard',this)"><span class="icon">⊞</span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('estoque',this)"><span class="icon">📦</span> Estoque</div>
+    <div class="nav-item" onclick="goTo('pedidos',this)"><span class="icon">🛒</span> Pedidos <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="goTo('alertas',this)"><span class="icon">🔔</span> Alertas <span class="nav-badge">2</span></div>
+    <div class="nav-section">Gestão</div>
+    <div class="nav-item"><span class="icon">👥</span> Clientes</div>
+    <div class="nav-item"><span class="icon">🚢</span> Fornecedores</div>
+    <div class="nav-item"><span class="icon">📈</span> Relatórios</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">EA</div>
+      <div>
+        <div class="user-name">Emerson A.</div>
+        <div class="user-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="menu-btn" onclick="openSidebar()">☰</div>
+      <div>
+        <div class="topbar-title">EuroAmérica Pneus</div>
+        <div class="topbar-sub">Painel B2B · Operações</div>
+      </div>
+    </div>
+    <div class="topbar-avatar">👤</div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total em Estoque</div>
+            <div class="kpi-value">R$ 1,2M</div>
+            <div class="kpi-delta"><span class="up">▲ 12%</span> este mês</div>
+          </div>
+          <div class="kpi-icon-box">📦</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Pedidos Hoje</div>
+            <div class="kpi-value">2</div>
+            <div class="kpi-delta">em andamento</div>
+          </div>
+          <div class="kpi-icon-box">🛒</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Itens Críticos</div>
+            <div class="kpi-value" style="color:#f87171">3</div>
+            <div class="kpi-delta" style="color:#f87171">abaixo do mínimo</div>
+          </div>
+          <div class="kpi-icon-box">⚠️</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Clientes Ativos</div>
+            <div class="kpi-value" style="color:#60a5fa">148</div>
+            <div class="kpi-delta"><span class="up">+2</span> novos</div>
+          </div>
+          <div class="kpi-icon-box">🏢</div>
+        </div>
+      </div>
+
+      <!-- Estoque por linha -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Estoque por Linha</span></div>
+        <div class="linha-grid">
+          <div class="linha-box"><div class="lbl">Passeio</div><div class="val">203</div><div class="sub">unidades</div></div>
+          <div class="linha-box"><div class="lbl">SUV</div><div class="val">93</div><div class="sub">unidades</div></div>
+          <div class="linha-box"><div class="lbl">Carga</div><div class="val">12</div><div class="sub">unidades</div></div>
+          <div class="linha-box"><div class="lbl">Agríc.</div><div class="val">26</div><div class="sub">unidades</div></div>
+          <div class="linha-box"><div class="lbl">OTR</div><div class="val">9</div><div class="sub">unidades</div></div>
+        </div>
+        <div class="status-grid">
+          <div class="status-box ok"><div class="slbl">Itens OK</div><div class="sval">4 SKUs ✓</div></div>
+          <div class="status-box atencao"><div class="slbl">Atenção</div><div class="sval">1 SKU ⚠</div></div>
+          <div class="status-box critico"><div class="slbl">Crítico</div><div class="sval">3 SKUs ✕</div></div>
+        </div>
+      </div>
+
+      <!-- Pedidos recentes -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Pedidos Recentes</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Data</th>
+                <th>Qtd</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-primary">Transportadora Vale Sul</td><td class="td-muted">19/02/2026</td><td class="td-muted">24</td><td><span class="badge badge-sep">Separando</span></td></tr>
+              <tr><td class="td-primary">Auto Center Nova Era</td><td class="td-muted">19/02/2026</td><td class="td-muted">40</td><td><span class="badge badge-wait">Aguardando</span></td></tr>
+              <tr><td class="td-primary">Frota Brasil Logística</td><td class="td-muted">18/02/2026</td><td class="td-muted">12</td><td><span class="badge badge-ok">Entregue</span></td></tr>
+              <tr><td class="td-primary">Posto & Pneus São Jorge</td><td class="td-muted">18/02/2026</td><td class="td-muted">18</td><td><span class="badge badge-sep">Separando</span></td></tr>
+              <tr><td class="td-primary">Rede Rodar Autopeças</td><td class="td-muted">17/02/2026</td><td class="td-muted">30</td><td><span class="badge badge-ok">Entregue</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gráfico -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Status de Estoque (Quantidade × Mínimo)</span></div>
+        <div class="chart-wrap">
+          <canvas id="chartEstoque"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div class="view" id="view-estoque">
+      <div class="estoque-cards">
+        <div class="estoque-item"><div><div class="prod-name">Pneu 205/55 R16 Bridgestone Turanza T005</div><div class="prod-detail">Qtd atual: <span>128</span> · Mínimo: <span>60</span></div></div><span class="badge badge-ok">OK</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 195/65 R15 Michelin Primacy 4+</div><div class="prod-detail">Qtd atual: <span>42</span> · Mínimo: <span>50</span></div></div><span class="badge badge-crit">Crítico</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 225/45 R17 Pirelli Cinturato P7</div><div class="prod-detail">Qtd atual: <span>19</span> · Mínimo: <span>35</span></div></div><span class="badge badge-crit">Crítico</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 265/70 R16 Goodyear Wrangler</div><div class="prod-detail">Qtd atual: <span>74</span> · Mínimo: <span>40</span></div></div><span class="badge badge-ok">OK</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 175/70 R14 Continental PowerContact</div><div class="prod-detail">Qtd atual: <span>33</span> · Mínimo: <span>30</span></div></div><span class="badge badge-warn">Atenção</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 215/60 R17 Dunlop SP Sport</div><div class="prod-detail">Qtd atual: <span>12</span> · Mínimo: <span>25</span></div></div><span class="badge badge-crit">Crítico</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 295/80 R22.5 Continental Conti Hybrid</div><div class="prod-detail">Qtd atual: <span>9</span> · Mínimo: <span>18</span></div></div><span class="badge badge-crit">Crítico</span></div>
+        <div class="estoque-item"><div><div class="prod-name">Pneu 275/80 R22.5 Pirelli FR:01</div><div class="prod-detail">Qtd atual: <span>26</span> · Mínimo: <span>20</span></div></div><span class="badge badge-ok">OK</span></div>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div class="view" id="view-pedidos">
+      <div style="padding:14px;">
+        <div class="pedido-card">
+          <div class="pedido-top"><div><div class="pedido-cliente">Transportadora Vale Sul Ltda</div><div class="pedido-data">19/02/2026</div></div><span class="badge badge-sep">Separando</span></div>
+          <div class="pedido-prods">Produtos: 295/80 R22.5 Continental, 275/80 R22.5 Pirelli FR:01</div>
+          <div class="pedido-qtd">Quantidade total: <span>24</span></div>
+        </div>
+        <div class="pedido-card">
+          <div class="pedido-top"><div><div class="pedido-cliente">Auto Center Nova Era</div><div class="pedido-data">19/02/2026</div></div><span class="badge badge-wait">Aguardando</span></div>
+          <div class="pedido-prods">Produtos: 205/55 R16 Bridgestone, 195/65 R15 Michelin</div>
+          <div class="pedido-qtd">Quantidade total: <span>40</span></div>
+        </div>
+        <div class="pedido-card">
+          <div class="pedido-top"><div><div class="pedido-cliente">Frota Brasil Logística</div><div class="pedido-data">18/02/2026</div></div><span class="badge badge-ok">Entregue</span></div>
+          <div class="pedido-prods">Produtos: 265/70 R16 Goodyear Wrangler</div>
+          <div class="pedido-qtd">Quantidade total: <span>12</span></div>
+        </div>
+        <div class="pedido-card">
+          <div class="pedido-top"><div><div class="pedido-cliente">Posto & Pneus São Jorge</div><div class="pedido-data">18/02/2026</div></div><span class="badge badge-sep">Separando</span></div>
+          <div class="pedido-prods">Produtos: 225/45 R17 Pirelli, 215/60 R17 Dunlop</div>
+          <div class="pedido-qtd">Quantidade total: <span>18</span></div>
+        </div>
+        <div class="pedido-card">
+          <div class="pedido-top"><div><div class="pedido-cliente">Rede Rodar Autopeças</div><div class="pedido-data">17/02/2026</div></div><span class="badge badge-ok">Entregue</span></div>
+          <div class="pedido-prods">Produtos: 175/70 R14 Continental PowerContact</div>
+          <div class="pedido-qtd">Quantidade total: <span>30</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="view" id="view-alertas">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-header"><span class="card-title">Resumo Operacional</span></div>
+        <div class="resumo-grid">
+          <div class="resumo-box"><div class="rv" style="color:#f4f4f5">8</div><div class="rl">Total SKUs</div></div>
+          <div class="resumo-box"><div class="rv" style="color:#f87171">3</div><div class="rl">Críticos</div></div>
+          <div class="resumo-box"><div class="rv" style="color:#f4f4f5">3</div><div class="rl">Pedidos Pendentes</div></div>
+        </div>
+      </div>
+      <div class="section-label">⚠ Estoque Crítico</div>
+      <div class="alert-list">
+        <div class="alert-item"><div><div class="al-name">Pneu 195/65 R15 Michelin Primacy 4+</div><div class="al-detail">Atual: <strong>42 un</strong> · Mínimo: 50 un</div></div><button class="btn-rep">Solicitar Reposição</button></div>
+        <div class="alert-item"><div><div class="al-name">Pneu 225/45 R17 Pirelli Cinturato P7</div><div class="al-detail">Atual: <strong>19 un</strong> · Mínimo: 35 un</div></div><button class="btn-rep">Solicitar Reposição</button></div>
+        <div class="alert-item"><div><div class="al-name">Pneu 215/60 R17 Dunlop SP Sport</div><div class="al-detail">Atual: <strong>12 un</strong> · Mínimo: 25 un</div></div><button class="btn-rep">Solicitar Reposição</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bn-item active" onclick="goTo('dashboard',null,this)"><div class="bni">⊞</div>Dashboard</div>
+  <div class="bn-item" onclick="goTo('estoque',null,this)"><div class="bni">📦</div>Estoque</div>
+  <div class="bn-item" onclick="goTo('pedidos',null,this)"><div class="bni">🛒</div>Pedidos</div>
+  <div class="bn-item" onclick="goTo('alertas',null,this)"><div class="bni">🔔</div>Alertas</div>
+</nav>
+
+<script>
+const views = ['dashboard','estoque','pedidos','alertas'];
+
+function goTo(name, sidebarEl, bnEl) {
+  views.forEach(v => {
+    document.getElementById('view-'+v).classList.toggle('active', v===name);
+  });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(n => n.classList.remove('active'));
+  if (sidebarEl) sidebarEl.classList.add('active');
+  if (bnEl) bnEl.classList.add('active');
+  // sync both navs
+  const idx = views.indexOf(name);
+  document.querySelectorAll('.bn-item')[idx]?.classList.add('active');
+  document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+  closeSidebar();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// Chart
+const ctx = document.getElementById('chartEstoque').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['205/55 R16','195/65 R15','225/45 R17','265/70 R16','175/70 R14','215/60 R17','295/80 R22','275/80 R22'],
+    datasets: [
+      { label:'Quantidade', data:[128,42,19,74,33,12,9,26], backgroundColor:'#22c55e', borderRadius:6 },
+      { label:'Mínimo', data:[60,50,35,40,30,25,18,20], backgroundColor:'#3f3f46', borderRadius:6 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color:'#a1a1aa', font:{ size:12 } } },
+      tooltip: { backgroundColor:'#18181b', borderColor:'#27272a', borderWidth:1, titleColor:'#f4f4f5', bodyColor:'#a1a1aa' }
+    },
+    scales: {
+      x: { ticks:{ color:'#6b7280', font:{size:10} }, grid:{ color:'#27272a' } },
+      y: { ticks:{ color:'#6b7280' }, grid:{ color:'#27272a' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
