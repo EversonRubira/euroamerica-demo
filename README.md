@@ -1,51 +1,38 @@
-EuroAmérica Pneus — Dashboard B2B
+# EuroAmérica Pneus — B2B Dashboard
 
-Protótipo ilustrativo de sistema de gestão para importadora de pneus.
-Desenvolvido por Everson Rubira como proposta de digitalização operacional.
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=flat&logo=chart.js&logoColor=white)](https://www.chartjs.org/)
+![Status](https://img.shields.io/badge/status-prototype-yellow)
 
+An illustrative prototype of a management system for a tire import company. Developed by Everson Rubira as a proposal for operational digitalization.
 
-Visão Geral
-Dashboard B2B para controle de estoque, pedidos e alertas operacionais — pensado para substituir planilhas e WhatsApp por uma interface centralizada, acessível de qualquer dispositivo.
+## 📋 Overview
 
-Funcionalidades do Protótipo
+B2B Dashboard for inventory control, order management, and operational alerts — designed to replace spreadsheets and WhatsApp with a centralized interface accessible from any device.
 
-Dashboard — KPIs em tempo real: valor em estoque, pedidos do dia, itens críticos e clientes ativos
-Estoque — Listagem de SKUs com status visual (OK / Atenção / Crítico)
-Pedidos — Histórico de pedidos por cliente com rastreamento de status
-Alertas — Central de itens abaixo do estoque mínimo com ação de reposição
+## ✨ Features
 
+- **Dashboard** — Real-time KPIs: inventory value, daily orders, critical items, and active clients
+- **Inventory** — SKU listing with visual status indicators (OK / Attention / Critical)
+- **Orders** — Order history per client with status tracking
+- **Alerts** — Centralized view of items below minimum stock with replenishment actions
 
-Layout
+## 🎨 Layout
 
-Desktop: sidebar lateral com navegação completa
-Mobile: bottom navigation responsiva
-Tema escuro com destaque em verde #22c55e
+- **Desktop**: Persistent sidebar with full navigation
+- **Mobile**: Responsive bottom navigation
+- **Theme**: Dark theme with `#22c55e` green highlights
 
+## 🛠️ Technologies
 
-Tecnologias
+- **Core**: HTML5 + CSS3 (pure, no frameworks)
+- **Visualization**: Chart.js for graphs
+- **Typography**: Google Fonts (Inter)
+- **Deployment**: Zero dependencies, zero build — runs directly in browser
 
-HTML5 + CSS3 puro
-Chart.js para gráficos
-Google Fonts (Inter)
-Zero dependências, zero build — abre direto no navegador
+## 🚀 How to Run Locally
 
-
-Como rodar localmente
-bash# Basta abrir o arquivo no navegador
+```bash
+# Simply open the file in your browser
 open index.html
-Ou acesse a versão online:
-eversonrubira.github.io/euroamerica-demo
-
-Contexto
-Este protótipo faz parte de uma proposta de sistema completo que inclui:
-
-Controle de estoque em tempo real
-Portal B2B para pedidos de revendedores
-Automação de relatórios e alertas
-Integração com processos de importação
-
-
-
-Everson Rubira
-Desenvolvedor Backend · 15 anos em Comércio Internacional
-eversonrubira.github.io · LinkedIn · GitHub
